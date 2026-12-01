@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload 
 
@@ -22,6 +22,8 @@ import models
 from database import Base, engine, get_db
 
 from routers import posts, users
+
+from config import settings
 
 # sync
 # Base.metadata.create_all(bind=engine) # Create the database tables based on the models defined in models.py
@@ -52,17 +54,32 @@ app.include_router(posts.router, prefix="/api/posts", tags=["posts"])
 @app.get("/", include_in_schema=False, name="home")
 @app.get("/posts", include_in_schema=False, name="posts")
 async def home(request: Request, db: DbSession):
-    result = await db.execute(
-        select(models.Post).options(selectinload(models.Post.author)) # this .options...... is eager loading
-    )
 
+    count_result = await db.execute(select(func.count()).select_from(models.Post))
+    total = count_result.scalar() or 0
+
+    result = await db.execute(
+        select(models.Post)
+        .options(selectinload(models.Post.author))
+        .order_by(models.Post.date_posted.desc())
+        .limit(settings.posts_per_page),
+    )
     posts = result.scalars().all()
 
+    has_more = len(posts) < total
+
     return templates.TemplateResponse(
-        request=request, 
-        name="home.html", 
-        context={"posts": posts, "title": "Home"}
+        request,
+        "home.html",
+        {
+            "posts": posts,
+            "title": "Home",
+            "limit": settings.posts_per_page,
+            "has_more": has_more,
+        },
     )
+
+
 
 
 @app.get("/posts/{post_id}", include_in_schema=False)
@@ -93,30 +110,42 @@ async def post_page(request: Request, post_id: int, db: DbSession):
 @app.get("/users/{user_id}/posts", include_in_schema=False, name="user_posts")
 async def user_posts_page(request: Request, user_id: int, db: DbSession):
 
-    result = await db.execute(
-        select(models.User).where(models.User.id == user_id)
-    )
-    
+    result = await db.execute(select(models.User).where(models.User.id == user_id))
     user = result.scalars().first()
-
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"User with id {user_id} not found"
+            detail="User not found",
         )
 
-    results = await db.execute(
-        select(models.Post)
-        .options(selectinload(models.Post.author)) # eager loading
-        .where(models.Post.user_id == user_id)
+    count_result = await db.execute(
+        select(func.count())
+        .select_from(models.Post)
+        .where(models.Post.user_id == user_id),
     )
-    
-    posts = results.scalars().all()
+    total = count_result.scalar() or 0
+
+    result = await db.execute(
+        select(models.Post)
+        .options(selectinload(models.Post.author))
+        .where(models.Post.user_id == user_id)
+        .order_by(models.Post.date_posted.desc())
+        .limit(settings.posts_per_page),
+    )
+    posts = result.scalars().all()
+
+    has_more = len(posts) < total
 
     return templates.TemplateResponse(
-        request=request, 
-        name="user_posts.html", 
-        context={"posts": posts, "user": user, "title": f"{user.username}'s Posts"}
+        request,
+        "user_posts.html",
+        {
+            "posts": posts,
+            "user": user,
+            "title": f"{user.username}'s Posts",
+            "limit": settings.posts_per_page,
+            "has_more": has_more,
+        },
     )
 
 @app.get("/login", include_in_schema=False)
@@ -128,6 +157,7 @@ async def login_page(request: Request):
 
     )
 
+
 @app.get("/register", include_in_schema=False)
 async def register_page(request: Request):
     return templates.TemplateResponse(
@@ -136,6 +166,37 @@ async def register_page(request: Request):
         context={"title": "Register"}
 
     )
+
+
+@app.get("/account", include_in_schema=False)
+async def account_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="account.html",
+        context={"title": "Account"}
+    )
+
+@app.get("/forgot-password", include_in_schema=False)
+async def forgot_password_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "forgot_password.html",
+        {"title": "Forgot Password"}
+    )
+
+@app.get("/reset-password", include_in_schema=False)
+async def reset_password_page(request: Request):
+
+    response = templates.TemplateResponse(
+        request,
+        "reset_password.html",
+        {"title": "Reset Password"}
+
+    )
+
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+    return response
 
 # ================ API Endpoints ================
 

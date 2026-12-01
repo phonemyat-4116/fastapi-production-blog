@@ -275,6 +275,7 @@ a {
 }
 
 .article-content {
+  white-space: pre-line;
   max-width: 65ch;
   margin-bottom: 0;
   font-size: 1.05rem;
@@ -520,4 +521,228 @@ a {
   margin-top: 1.75rem;
   font-family: var(--font-display);
   color: var(--muted);
+}
+
+/* ==========================================================================
+   Modal header colours + danger buttons (softened to suit the palette)
+   ========================================================================== */
+
+:root,
+:root[data-bs-theme="light"] {
+  --danger-ink: #a85b5b;
+}
+
+:root[data-bs-theme="dark"] {
+  --danger-ink: #d89090;
+}
+
+.modal-header.bg-success {
+  background-color: #4a7c5d !important;
+}
+
+.modal-header.bg-danger {
+  background-color: #a85b5b !important;
+}
+
+/* Headings get --ink from the base styles, so force white on coloured headers */
+.modal-header.bg-success .modal-title,
+.modal-header.bg-danger .modal-title {
+  color: #fff !important;
+}
+
+.btn-danger {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #a85b5b;
+  --bs-btn-border-color: #a85b5b;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #924e4e;
+  --bs-btn-hover-border-color: #874848;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #874848;
+  --bs-btn-active-border-color: #7c4242;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #a85b5b;
+  --bs-btn-border-color: #a85b5b;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #924e4e;
+  --bs-btn-hover-border-color: #874848;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #874848;
+  --bs-btn-active-border-color: #7c4242;
+}
+
+:root[data-bs-theme="dark"] .btn-outline-danger {
+  --bs-btn-color: #d89090;
+  --bs-btn-border-color: #d89090;
+  --bs-btn-hover-color: #000;
+  --bs-btn-hover-bg: #d89090;
+  --bs-btn-hover-border-color: #e0a8a8;
+  --bs-btn-active-color: #000;
+  --bs-btn-active-bg: #e0a8a8;
+  --bs-btn-active-border-color: #e8bcbc;
+}
+
+/* ==========================================================================
+   Account page (account.html)
+   ========================================================================== */
+
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.account-img {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent);
+}
+
+.account-name {
+  margin-bottom: 0.15rem;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.account-email {
+  margin-bottom: 0;
+  font-family: var(--font-display);
+  color: var(--muted);
+}
+
+.account-section {
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.account-section-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.account-note {
+  margin-bottom: 1rem;
+  color: var(--muted);
+}
+
+.account-section .auth-form {
+  margin-top: 1rem;
+}
+
+.auth-form .form-control:disabled {
+  background-color: var(--bg);
+  opacity: 0.6;
+}
+
+.account-danger {
+  padding-left: 1.25rem;
+  border-left: 4px solid var(--danger-ink);
+}
+
+.account-danger .account-section-title {
+  color: var(--danger-ink);
+}
+
+@media (max-width: 575.98px) {
+  .account-img {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* ==========================================================================
+   Profile picture upload (account.html)
+   ========================================================================== */
+
+.picture-preview {
+  display: block;
+  width: 150px;
+  height: 150px;
+  margin: 1rem 0 0.5rem 6px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent);
+}
+
+.picture-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.picture-row .form-control {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.picture-row .btn {
+  flex-shrink: 0;
+}
+
+.account-hint {
+  display: block;
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Load More button (home.html, user_posts.html)
+   ========================================================================== */
+
+.feed-more {
+  margin-top: 1.5rem;
+}
+
+.feed-more .btn {
+  padding: 0.65rem 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--accent);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: color-mix(in srgb, var(--accent) 85%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--accent) 85%, #000);
+  --bs-btn-disabled-color: var(--accent);
+  --bs-btn-disabled-border-color: var(--accent);
+  --bs-btn-focus-shadow-rgb: 47, 75, 255;
+}
+
+:root[data-bs-theme="dark"] .btn-outline-primary {
+  --bs-btn-hover-color: #0c1018;
+  --bs-btn-active-color: #0c1018;
+  --bs-btn-active-bg: color-mix(in srgb, var(--accent) 85%, #fff);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--accent) 85%, #fff);
+  --bs-btn-focus-shadow-rgb: 143, 162, 255;
+}
+
+/* ==========================================================================
+   Forgot / Reset password pages: intro line under the heading
+   ========================================================================== */
+
+.auth-lead {
+  max-width: 36rem;
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+}
+
+.auth-lead + .auth-form {
+  margin-top: 1.75rem;
 }
